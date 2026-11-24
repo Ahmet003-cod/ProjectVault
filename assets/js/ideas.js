@@ -101,8 +101,10 @@
               <span class="badge badge-neutral">${PV.utils.escapeHtml(idea.estimated_difficulty)}</span>
             </div>
           </div>
-          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:0.35rem;">${PV.utils.escapeHtml(idea.title)}</h3>
-          <p class="text-secondary" style="font-size:0.86rem;white-space:pre-wrap;">${PV.utils.escapeHtml(idea.description || 'Açıklama girilmemiş.')}</p>
+          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:0.35rem;">
+            <a href="idea-detail.html?id=${encodeURIComponent(idea.id)}" style="color:inherit;text-decoration:none;">${PV.utils.escapeHtml(idea.title)}</a>
+          </h3>
+          <p class="text-secondary idea-desc-clamp" style="font-size:0.86rem;white-space:pre-wrap;">${PV.utils.escapeHtml(idea.description || 'Açıklama girilmemiş.')}</p>
           ${(idea.tags && idea.tags.length) ? `<div class="chip-list mt-3">${idea.tags.map((t) => `<span class="tech-chip">#${PV.utils.escapeHtml(t)}</span>`).join('')}</div>` : ''}
           ${(idea.related_links && idea.related_links.length) ? `
             <div class="mt-3 flex-col gap-1">
@@ -110,10 +112,16 @@
             </div>
           ` : ''}
           ${idea.ai_suggestions ? `
-            <div class="alert alert-info mt-3" style="font-size:0.84rem;flex-direction:column;">
-              <strong>AI Önerisi:</strong>
-              <div class="pv-markdown">${PV.utils.renderMarkdown(idea.ai_suggestions)}</div>
-            </div>
+            <a href="idea-detail.html?id=${encodeURIComponent(idea.id)}" class="idea-ai-trigger">
+              <div class="idea-ai-trigger-left">
+                <i data-lucide="sparkles" width="18" height="18" class="text-cyan" style="flex-shrink:0;"></i>
+                <div>
+                  <div class="idea-ai-trigger-title">AI Önerisi Hazır</div>
+                  <div class="idea-ai-trigger-sub">Mimari, riskler ve MVP adımlarını aç</div>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" width="16" height="16" class="text-cyan" style="flex-shrink:0;"></i>
+            </a>
           ` : ''}
         </div>
         <div style="border-top:1px solid var(--border-color);padding-top:0.85rem;">
@@ -252,8 +260,8 @@
         .eq('id', idea.id)
         .eq('user_id', ctx.user.id);
 
-      PV.sb.showToast('AI fikir analizi ve teknik öneriler kaydedildi.', 'success');
-      await loadIdeas();
+      PV.sb.showToast('AI fikir analizi hazırlandı, detay sayfasına yönlendiriliyorsunuz...', 'success');
+      window.location.href = `idea-detail.html?id=${encodeURIComponent(idea.id)}`;
     } catch (err) {
       PV.sb.showToast(err.message, 'warning');
     } finally {

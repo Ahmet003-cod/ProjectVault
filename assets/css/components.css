@@ -9,6 +9,8 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.35rem;
+  min-width: 0;
+  overflow: hidden;
   box-shadow: var(--shadow-sm);
   transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -739,4 +741,96 @@ select.form-control {
   background: var(--bg-secondary);
   color: var(--accent-cyan);
   font-weight: 600;
+}
+
+/* Fikir Kartı & Fikir AI Detay Sayfası */
+.idea-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.idea-ai-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(6, 182, 212, 0.12));
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.idea-ai-trigger:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-cyan);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.18));
+}
+
+.idea-ai-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.idea-ai-trigger-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.idea-ai-trigger-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.idea-detail-hero {
+  background: linear-gradient(145deg, var(--bg-secondary), rgba(139, 92, 246, 0.06));
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.idea-ai-panel {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 1.65rem;
+  box-shadow: var(--shadow-md);
+}
+
+.idea-ai-panel .pv-markdown {
+  font-size: 0.96rem;
+  line-height: 1.72;
+}
+
+.idea-ai-panel .pv-markdown .md-heading {
+  margin-top: 1.35rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1.08rem;
+}
+
+.idea-ai-panel .pv-markdown .md-heading:first-child {
+  margin-top: 0;
+}
+
+.idea-ai-panel .pv-markdown .md-list {
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .idea-detail-hero,
+  .idea-ai-panel {
+    padding: 1.1rem;
+  }
 }

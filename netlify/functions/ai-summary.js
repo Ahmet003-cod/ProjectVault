@@ -34,7 +34,10 @@ exports.handler = async (event) => {
         return jsonResponse(404, { error: 'NOT_FOUND', message: 'Fikir kaydı bulunamadı.' });
       }
 
-      const systemPrompt = 'Sen kıdemli bir yazılım ve sistem mimarısın. Kullanıcının proje fikrini Türkçe olarak teknik açıdan analiz edip uygulanabilir bir MVP yol haritası sun.';
+      const systemPrompt = [
+        'Sen kıdemli bir yazılım ve sistem mimarısın. Kullanıcının proje fikrini Türkçe olarak teknik açıdan analiz edip uygulanabilir bir MVP yol haritası sun.',
+        'BİÇİM KURALLARI: Yanıtını mutlaka kısa başlıklar (##) ve düzenli madde işaretleri (-) kullanarak yapılandır. Kesinlikle Markdown tablosu (|...|) ve <br> etiketi kullanma.'
+      ].join(' ');
       const userPrompt = [
         `Fikir Başlığı: ${idea.title}`,
         `Kategori: ${idea.category}`,
@@ -42,10 +45,10 @@ exports.handler = async (event) => {
         `Açıklama: ${idea.description || 'Belirtilmemiş'}`,
         `Etiketler: ${(idea.tags || []).join(', ')}`,
         '',
-        'Lütfen şu başlıklar altında net öneriler sun:',
-        '1. Önerilen Teknoloji Yığını ve Mimari',
-        '2. Dikkat Edilmesi Gereken Teknik Riskler',
-        '3. İlk 3 Somut MVP Adımı'
+        'Lütfen şu başlıklar altında net, madde madde öneriler sun (tablo kullanma):',
+        '## 1. Önerilen Teknoloji Yığını ve Mimari',
+        '## 2. Dikkat Edilmesi Gereken Teknik Riskler',
+        '## 3. İlk 3 Somut MVP Adımı'
       ].join('\n');
 
       const aiRes = await generateAiCompletion({
