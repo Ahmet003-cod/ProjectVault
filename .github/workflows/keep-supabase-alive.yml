@@ -33,18 +33,28 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
-          CLEAN_KEY="$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^SUPABASE_URL=//' -e 's/^["'"'"']//' -e 's/["'"'"']$//' -e 's:/*$::')"
+          CLEAN_KEY="$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^SUPABASE_ANON_KEY=//' -e 's/^["'"'"']//' -e 's/["'"'"']$//')"
+
+          if [[ "$CLEAN_URL" != http://* && "$CLEAN_URL" != https://* ]]; then
+            CLEAN_URL="https://${CLEAN_URL}"
+          fi
 
           HEADERS=(-H "apikey: ${CLEAN_KEY}")
           if [[ "$CLEAN_KEY" == eyJ* ]]; then
             HEADERS+=(-H "Authorization: Bearer ${CLEAN_KEY}")
           fi
 
-          STATUS=$(curl -sS --max-time 20 --retry 2 --retry-delay 5 \
+          CURL_EXIT=0
+          STATUS=$(curl -sS --max-time 20 --retry 3 --retry-delay 5 --retry-all-errors \
             -o /tmp/supabase_ping.out -w "%{http_code}" \
             "${CLEAN_URL}/rest/v1/projects?select=id&limit=1" \
-            "${HEADERS[@]}")
+            "${HEADERS[@]}") || CURL_EXIT=$?
+
+          if [ "$CURL_EXIT" -ne 0 ]; then
+            echo "::error::Supabase isteği ağ/DNS hatasıyla başarısız oldu (curl exit code: $CURL_EXIT). GitHub Secrets içindeki SUPABASE_URL değerini kontrol edin (yalnızca https://<proje-ref>.supabase.co olmalı)."
+            exit "$CURL_EXIT"
+          fi
 
           echo "Supabase REST yanıt kodu: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
